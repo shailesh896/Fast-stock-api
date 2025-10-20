@@ -1,0 +1,40 @@
+# Load environment variables from .env
+include .env
+export $(shell sed 's/=.*//' .env)
+
+# Default Python command
+PYTHON = python3
+
+# Virtual environment directory
+VENV = venv
+
+# Install dependencies
+install:
+	$(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -r requirements.txt
+
+# Run server (production mode)
+run:
+	$(VENV)/bin/uvicorn main:app --host 0.0.0.0 --port $(PORT)
+
+# Run server (development mode, auto-reload)
+dev:
+	$(VENV)/bin/uvicorn main:app --host 0.0.0.0 --port $(PORT) --reload
+
+# Check syntax errors
+lint:
+	$(VENV)/bin/python -m py_compile main.py
+
+# Format code using black
+format:
+	$(VENV)/bin/black .
+
+# Run unit tests if you add test files later
+test:
+	$(VENV)/bin/pytest -v
+
+# Clean cache and compiled files
+clean:
+	rm -rf __pycache__ .pytest_cache
+	find . -type f -name "*.pyc" -delete
